@@ -1,0 +1,31 @@
+{
+  "data_mappings": {
+    "AP": {
+      "date": "Data Pagamento",
+      "fees": "Valor Local",
+      "company": "Empresa",
+      "revenue": 0
+    },
+    "AR": {
+      "date": "Data Recebimento",
+      "revenue": "Valor",
+      "company": "Cliente"
+    }
+  },
+  "validation_rules": {
+    "required_fields": [
+      "date",
+      "company",
+      "period"
+    ],
+    "currency_fields": [
+      "revenue",
+      "fees",
+      "profit"
+    ]
+  },
+  "consolidation_rules": {
+    "duplicate_threshold": 0.95,
+    "conflict_resolution": "keep_existing"
+  }
+}
