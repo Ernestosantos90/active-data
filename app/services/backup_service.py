@@ -4,7 +4,6 @@ from typing import Optional
 
 from ..core.config import settings
 from ..core.logger import log
-from ..utils.file_utils import move_file_to_backup
 
 
 class BackupService:
@@ -14,7 +13,9 @@ class BackupService:
         self.backup_dir = settings.backup_dir
         self.backup_dir.mkdir(parents=True, exist_ok=True)
 
-    def create_backup(self, file_path: Path, backup_name: str = None) -> Optional[Path]:
+    def create_backup(
+        self, file_path: Path, backup_name: Optional[str] = None
+    ) -> Optional[Path]:
         """Cria backup de arquivo"""
         if not file_path.exists():
             log.warning(f"Arquivo para backup não existe: {file_path}")
@@ -28,6 +29,7 @@ class BackupService:
 
         try:
             import shutil
+
             shutil.copy2(file_path, backup_path)
             log.info(f"Backup criado: {backup_path}")
             return backup_path
@@ -72,6 +74,7 @@ class BackupService:
 
         try:
             import shutil
+
             shutil.copy2(backup_path, target_path)
             log.info(f"Backup restaurado: {backup_path} -> {target_path}")
             return True

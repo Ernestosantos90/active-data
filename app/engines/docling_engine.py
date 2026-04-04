@@ -1,6 +1,7 @@
 # Docling Engine - Placeholder for document processing
 # Install docling package to enable: pip install docling
 
+
 class DoclingEngine:
     """Engine de processamento de documentos com Docling"""
 
@@ -12,9 +13,9 @@ class DoclingEngine:
         """Processa documento e extrai dados estruturados"""
         # Placeholder implementation
         return {
-            'text': 'Documento não pode ser processado - Docling não instalado',
-            'metadata': {},
-            'file_path': str(file_path)
+            "text": "Documento não pode ser processado - Docling não instalado",
+            "metadata": {},
+            "file_path": str(file_path),
         }
 
     def extract_tables(self, document_data):
@@ -26,9 +27,7 @@ class DoclingEngine:
         return []
 
         # Placeholder - implementar lógica real
-        text = document_data.get('text', '')
+        # text = document_data.get("text", "")
 
         # Exemplo básico de extração
         # Pode ser expandido com padrões específicos
-
-        return financial_data

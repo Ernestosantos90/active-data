@@ -16,7 +16,7 @@ async def refresh_data(
     consolidation_service: ConsolidationService = Depends(),
     excel_service: ExcelService = Depends(),
     audit_service: AuditService = Depends(),
-    batch_repo: BatchRepository = Depends()
+    batch_repo: BatchRepository = Depends(),
 ):
     """Atualização manual dos dados"""
 
@@ -31,21 +31,22 @@ async def refresh_data(
             total_consolidated = 0
 
             for batch in pending_batches:
-                if batch['status'] == 'completed':
-                    result = consolidation_service.consolidate_batch(batch['batch_id'])
-                    total_consolidated += result['consolidated_records']
+                if batch["status"] == "completed":
+                    result = consolidation_service.consolidate_batch(
+                        batch["batch_id"]
+                    )
+                    total_consolidated += result["consolidated_records"]
 
             message = f"Reconsolidação concluída: {total_consolidated} registros de {len(pending_batches)} lotes"
 
         # Registra auditoria
         audit_service.log_operation("manual_refresh", {"batch_id": batch_id})
 
-        return StandardResponse(
-            success=True,
-            message=message
-        )
+        return StandardResponse(success=True, message=message)
 
     except Exception as e:
         log.error(f"Erro no refresh: {e}")
-        audit_service.log_operation("refresh_error", {"error": str(e)}, level="ERROR")
+        audit_service.log_operation(
+            "refresh_error", {"error": str(e)}, level="ERROR"
+        )
         raise HTTPException(status_code=500, detail=str(e))

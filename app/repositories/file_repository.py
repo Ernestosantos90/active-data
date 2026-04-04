@@ -1,5 +1,4 @@
 import json
-from pathlib import Path
 from typing import List, Dict, Any, Optional
 
 from ..core.config import settings
@@ -20,7 +19,7 @@ class FileRepository:
         batch_file.parent.mkdir(parents=True, exist_ok=True)
 
         try:
-            with open(batch_file, 'w', encoding='utf-8') as f:
+            with open(batch_file, "w", encoding="utf-8") as f:
                 json.dump(data, f, indent=2, default=str)
             log.info(f"Dados do lote salvos: {batch_file}")
         except Exception as e:
@@ -35,7 +34,7 @@ class FileRepository:
             return None
 
         try:
-            with open(batch_file, 'r', encoding='utf-8') as f:
+            with open(batch_file, "r", encoding="utf-8") as f:
                 data = json.load(f)
             return data
         except Exception as e:
@@ -58,9 +57,9 @@ class FileRepository:
         log_file = log_dir / "audit.jsonl"
 
         try:
-            with open(log_file, 'a', encoding='utf-8') as f:
+            with open(log_file, "a", encoding="utf-8") as f:
                 json.dump(audit_data, f, default=str)
-                f.write('\n')
+                f.write("\n")
         except Exception as e:
             log.error(f"Erro ao salvar log de auditoria: {e}")
 
@@ -73,7 +72,7 @@ class FileRepository:
 
         logs = []
         try:
-            with open(log_file, 'r', encoding='utf-8') as f:
+            with open(log_file, "r", encoding="utf-8") as f:
                 for line in f:
                     if len(logs) >= limit:
                         break

@@ -3,7 +3,6 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .core.config import settings
 from .core.logger import log
-from .core.scheduler import scheduler
 from .api.routes import health, import_data, fetch_data, refresh, manual
 from .services.excel_service import ExcelService
 
@@ -12,7 +11,7 @@ app = FastAPI(
     title="Active-Data API",
     description="Sistema de Ingestão, Consolidação e Auditoria de Dados Financeiros",
     version=settings.app_version,
-    debug=settings.debug
+    debug=settings.debug,
 )
 
 # Configura CORS
@@ -31,6 +30,7 @@ app.include_router(fetch_data.router, prefix="/api/v1", tags=["Fetch"])
 app.include_router(refresh.router, prefix="/api/v1", tags=["Refresh"])
 app.include_router(manual.router, prefix="/api/v1", tags=["Manual"])
 
+
 # Evento de startup
 @app.on_event("startup")
 async def startup_event():
@@ -47,12 +47,14 @@ async def startup_event():
 
     log.info("Active-Data API iniciado com sucesso")
 
+
 # Evento de shutdown
 @app.on_event("shutdown")
 async def shutdown_event():
     """Limpa recursos no shutdown"""
     log.info("Encerrando Active-Data API")
     # scheduler.stop()
+
 
 # Rota raiz
 @app.get("/")
@@ -61,9 +63,11 @@ async def root():
     return {
         "message": "Active-Data API",
         "version": settings.app_version,
-        "status": "running"
+        "status": "running",
     }
+
 
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run(app, host="0.0.0.0", port=8000, reload=settings.debug)

@@ -17,9 +17,17 @@ def generate_hash(data: Dict[str, Any]) -> str:
 def generate_transaction_hash(transaction: Dict[str, Any]) -> str:
     """Gera hash específico para transação (excluindo campos de auditoria)"""
     # Campos a excluir do hash
-    exclude_fields = ['import_date', 'batch_id', 'version', 'hash', 'is_active']
+    exclude_fields = [
+        "import_date",
+        "batch_id",
+        "version",
+        "hash",
+        "is_active",
+    ]
 
     # Filtra dados relevantes
-    hash_data = {k: v for k, v in transaction.items() if k not in exclude_fields}
+    hash_data = {
+        k: v for k, v in transaction.items() if k not in exclude_fields
+    }
 
     return generate_hash(hash_data)

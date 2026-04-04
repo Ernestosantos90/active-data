@@ -18,5 +18,5 @@ async def health_check(audit_service: AuditService = Depends()):
     return HealthResponse(
         status="healthy",
         version=settings.app_version,
-        timestamp=datetime.now().isoformat()
+        timestamp=datetime.now().isoformat(),
     )

@@ -1,11 +1,10 @@
-from typing import List, Dict, Any, Tuple
+from typing import List, Dict, Any, Tuple, Hashable
 
 from ..core.logger import log
 from ..engines.pandas_engine import PandasEngine
 from ..repositories.excel_repository import ExcelRepository
 from ..repositories.batch_repository import BatchRepository
 from ..repositories.audit_repository import AuditRepository
-from ..utils.compare_utils import compare_transactions
 
 
 class ConsolidationService:
@@ -32,27 +31,27 @@ class ConsolidationService:
         if not batch_data:
             raise ValueError(f"Lote não encontrado: {batch_id}")
 
-        new_transactions = batch_data.get('transactions', [])
+        new_transactions = batch_data.get("transactions", [])
         if not new_transactions:
             return {
-                'batch_id': batch_id,
-                'status': 'completed',
-                'consolidated_records': 0,
-                'conflicts': 0,
-                'message': 'Nenhum dado para consolidar'
+                "batch_id": batch_id,
+                "status": "completed",
+                "consolidated_records": 0,
+                "conflicts": 0,
+                "message": "Nenhum dado para consolidar",
             }
 
         # Carrega dados existentes
         existing_df = self.excel_repo.load_main_data()
 
         # Converte novas transações para DataFrame
-        new_df = self.pandas_engine.consolidate_data.__self__.data = None  # Reset
+        self.pandas_engine.consolidate_data.__self__.data = None  # Reset
         # Na verdade, vamos trabalhar com listas de dict
 
         # Aplica regras de consolidação
         consolidated_data, conflicts = self._apply_consolidation_rules(
-            existing_df.to_dict('records') if not existing_df.empty else [],
-            new_transactions
+            existing_df.to_dict("records") if not existing_df.empty else [],
+            new_transactions,
         )
 
         # Salva backup
@@ -60,27 +59,31 @@ class ConsolidationService:
 
         # Salva dados consolidados
         import pandas as pd
+
         consolidated_df = pd.DataFrame(consolidated_data)
         self.excel_repo.save_main_data(consolidated_df)
 
         # Registra auditoria
-        self.audit_repo.log_consolidation(batch_id, len(consolidated_data), len(conflicts))
+        self.audit_repo.log_consolidation(
+            batch_id, len(consolidated_data), len(conflicts)
+        )
 
         # Log de conflitos
         for conflict in conflicts:
-            if conflict['type'] == 'duplicate':
-                self.audit_repo.log_duplicate_found(batch_id, conflict['hash'])
+            if conflict["type"] == "duplicate":
+                self.audit_repo.log_duplicate_found(batch_id, conflict["hash"])
 
         return {
-            'batch_id': batch_id,
-            'status': 'completed',
-            'consolidated_records': len(consolidated_data),
-            'conflicts': len(conflicts),
-            'message': f'Consolidação concluída: {len(consolidated_data)} registros, {len(conflicts)} conflitos'
+            "batch_id": batch_id,
+            "status": "completed",
+            "consolidated_records": len(consolidated_data),
+            "conflicts": len(conflicts),
+            "message": f"Consolidação concluída: {len(consolidated_data)} registros, {len(conflicts)} conflitos",
         }
 
-    def _apply_consolidation_rules(self, existing: List[Dict[str, Any]],
-                                  new: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    def _apply_consolidation_rules(
+        self, existing: List[Dict[Hashable, Any]], new: List[Dict[str, Any]]
+    ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
         """
         Aplica regras de consolidação
 
@@ -94,18 +97,20 @@ class ConsolidationService:
         conflicts = []
 
         # Cria índice de hashes existentes para busca rápida
-        existing_hashes = {tx.get('hash') for tx in existing if tx.get('hash')}
+        existing_hashes = {tx.get("hash") for tx in existing if tx.get("hash")}
 
         for new_tx in new:
-            new_hash = new_tx.get('hash')
+            new_hash = new_tx.get("hash")
 
             if new_hash in existing_hashes:
                 # Duplicata - ignora
-                conflicts.append({
-                    'type': 'duplicate',
-                    'hash': new_hash,
-                    'transaction': new_tx
-                })
+                conflicts.append(
+                    {
+                        "type": "duplicate",
+                        "hash": new_hash,
+                        "transaction": new_tx,
+                    }
+                )
                 continue
 
             # Verifica se é mesmo período (lógica adicional pode ser implementada)
@@ -113,5 +118,7 @@ class ConsolidationService:
 
             consolidated.append(new_tx)
 
-        log.info(f"Consolidação aplicada: {len(consolidated)} total, {len(conflicts)} conflitos")
+        log.info(
+            f"Consolidação aplicada: {len(consolidated)} total, {len(conflicts)} conflitos"
+        )
         return consolidated, conflicts

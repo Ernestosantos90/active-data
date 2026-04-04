@@ -15,12 +15,14 @@ def compare_transactions(existing: Dict[str, Any], new: Dict[str, Any]) -> str:
     new_hash = generate_transaction_hash(new)
 
     if existing_hash == new_hash:
-        return 'duplicate'
+        return "duplicate"
     else:
-        return 'inconsistent'
+        return "inconsistent"
 
 
-def find_duplicates(transactions: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def find_duplicates(
+    transactions: List[Dict[str, Any]],
+) -> List[Dict[str, Any]]:
     """Encontra transações duplicadas na lista"""
     seen_hashes = set()
     duplicates = []
@@ -35,7 +37,9 @@ def find_duplicates(transactions: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return duplicates
 
 
-def merge_transaction_data(existing: Dict[str, Any], new: Dict[str, Any]) -> Dict[str, Any]:
+def merge_transaction_data(
+    existing: Dict[str, Any], new: Dict[str, Any]
+) -> Dict[str, Any]:
     """Mescla dados de transações (estratégia básica)"""
     # Por enquanto, mantém os dados existentes
     # Pode ser expandido com lógica de mesclagem específica

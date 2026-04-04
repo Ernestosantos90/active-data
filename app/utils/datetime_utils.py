@@ -1,4 +1,4 @@
-from datetime import datetime, date
+from datetime import datetime
 from typing import Optional
 
 
@@ -9,7 +9,7 @@ def parse_date(date_str: str) -> Optional[datetime]:
         "%d/%m/%Y",
         "%m/%d/%Y",
         "%Y/%m/%d %H:%M:%S",
-        "%d/%m/%Y %H:%M:%S"
+        "%d/%m/%Y %H:%M:%S",
     ]
 
     for fmt in formats:

@@ -1,8 +1,10 @@
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import List, Optional
 
 
-def get_period_range(start_period: str, end_period: Optional[str] = None) -> List[str]:
+def get_period_range(
+    start_period: str, end_period: Optional[str] = None
+) -> List[str]:
     """Retorna lista de períodos entre start e end"""
     periods = []
 

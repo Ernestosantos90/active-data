@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Hashable
 
 from ..core.logger import log
 from ..engines.openpyxl_engine import OpenPyXLEngine
@@ -27,13 +27,17 @@ class ExcelService:
 
         log.info(f"Workbook principal criado: {self.main_file}")
 
-    def update_consolidated_data(self, transactions: List[Dict[str, Any]]) -> None:
+    def update_consolidated_data(
+        self, transactions: List[Dict[str, Any]]
+    ) -> None:
         """Atualiza aba de dados consolidados"""
         wb = self.engine.load_workbook(self.main_file)
         self.engine.update_consolidated_sheet(wb, transactions)
         self.engine.save_workbook(wb, self.main_file)
 
-        log.info(f"Dados consolidados atualizados: {len(transactions)} registros")
+        log.info(
+            f"Dados consolidados atualizados: {len(transactions)} registros"
+        )
 
     def add_import_log_entry(self, batch_info: Dict[str, Any]) -> None:
         """Adiciona entrada no log de importações"""
@@ -43,7 +47,9 @@ class ExcelService:
 
         log.info("Log de importação atualizado")
 
-    def export_batch_data(self, batch_id: str, transactions: List[Dict[str, Any]]) -> Path:
+    def export_batch_data(
+        self, batch_id: str, transactions: List[Dict[str, Any]]
+    ) -> Path:
         """Exporta dados do lote para arquivo separado"""
         export_file = settings.spreadsheets_dir / f"batch_{batch_id}.xlsx"
 
@@ -51,22 +57,26 @@ class ExcelService:
 
         # Adiciona dados do lote
         from ..core.constants import EXCEL_COLUMNS
-        self.engine.add_data_sheet(wb, "Batch_Data", transactions, EXCEL_COLUMNS)
+
+        self.engine.add_data_sheet(
+            wb, "Batch_Data", transactions, EXCEL_COLUMNS
+        )
 
         self.engine.save_workbook(wb, export_file)
 
         log.info(f"Dados do lote exportados: {export_file}")
         return export_file
 
-    def get_sheet_data(self, sheet_name: str) -> List[Dict[str, Any]]:
+    def get_sheet_data(self, sheet_name: str) -> List[Dict[Hashable, Any]]:
         """Retorna dados de uma aba específica"""
         if not self.main_file.exists():
             return []
 
         try:
             import pandas as pd
+
             df = pd.read_excel(self.main_file, sheet_name=sheet_name)
-            return df.to_dict('records')
+            return df.to_dict("records")
         except Exception as e:
             log.error(f"Erro ao ler aba {sheet_name}: {e}")
             return []

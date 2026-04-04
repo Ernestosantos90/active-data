@@ -1,6 +1,6 @@
 import pandas as pd
 from pathlib import Path
-from typing import List, Dict, Any, Optional
+from typing import Dict, Any, Optional
 
 from ..core.config import settings
 from ..core.logger import log
@@ -12,7 +12,11 @@ class ExcelRepository:
 
     def __init__(self):
         self.main_file = settings.spreadsheets_dir / "active_data_main.xlsx"
-        self.template_file = settings.spreadsheets_dir / "templates" / "active_data_template.xlsx"
+        self.template_file = (
+            settings.spreadsheets_dir
+            / "templates"
+            / "active_data_template.xlsx"
+        )
 
     def load_main_data(self) -> pd.DataFrame:
         """Carrega dados da planilha principal"""
@@ -21,7 +25,9 @@ class ExcelRepository:
             return pd.DataFrame()
 
         try:
-            df = pd.read_excel(self.main_file, sheet_name=EXCEL_SHEETS["BASE_CONSOLIDADA"])
+            df = pd.read_excel(
+                self.main_file, sheet_name=EXCEL_SHEETS["BASE_CONSOLIDADA"]
+            )
             log.info(f"Dados principais carregados: {len(df)} registros")
             return df
         except Exception as e:
@@ -33,8 +39,12 @@ class ExcelRepository:
         settings.spreadsheets_dir.mkdir(parents=True, exist_ok=True)
 
         try:
-            with pd.ExcelWriter(self.main_file, engine='openpyxl') as writer:
-                df.to_excel(writer, sheet_name=EXCEL_SHEETS["BASE_CONSOLIDADA"], index=False)
+            with pd.ExcelWriter(self.main_file, engine="openpyxl") as writer:
+                df.to_excel(
+                    writer,
+                    sheet_name=EXCEL_SHEETS["BASE_CONSOLIDADA"],
+                    index=False,
+                )
 
                 # Adiciona abas vazias se não existirem
                 workbook = writer.book
@@ -75,7 +85,9 @@ class ExcelRepository:
             return pd.DataFrame()
 
         try:
-            df = pd.read_excel(self.main_file, sheet_name=EXCEL_SHEETS["IMPORTACOES_LOG"])
+            df = pd.read_excel(
+                self.main_file, sheet_name=EXCEL_SHEETS["IMPORTACOES_LOG"]
+            )
             return df
         except Exception as e:
             log.warning(f"Erro ao carregar histórico de importações: {e}")
@@ -87,11 +99,22 @@ class ExcelRepository:
 
         # Adiciona novo registro
         new_record = pd.DataFrame([import_data])
-        updated_history = pd.concat([history_df, new_record], ignore_index=True)
+        updated_history = pd.concat(
+            [history_df, new_record], ignore_index=True
+        )
 
         try:
-            with pd.ExcelWriter(self.main_file, engine='openpyxl', mode='a', if_sheet_exists='replace') as writer:
-                updated_history.to_excel(writer, sheet_name=EXCEL_SHEETS["IMPORTACOES_LOG"], index=False)
+            with pd.ExcelWriter(
+                self.main_file,
+                engine="openpyxl",
+                mode="a",
+                if_sheet_exists="replace",
+            ) as writer:
+                updated_history.to_excel(
+                    writer,
+                    sheet_name=EXCEL_SHEETS["IMPORTACOES_LOG"],
+                    index=False,
+                )
             log.info("Registro de importação adicionado")
         except Exception as e:
             log.error(f"Erro ao adicionar registro de importação: {e}")

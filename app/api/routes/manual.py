@@ -14,7 +14,7 @@ async def process_document(
     file_path: str,
     category: str = "AP",
     docling_service: DoclingService = Depends(),
-    audit_service: AuditService = Depends()
+    audit_service: AuditService = Depends(),
 ):
     """Processa documento manualmente com Docling"""
 
@@ -27,20 +27,22 @@ async def process_document(
             {
                 "file_path": file_path,
                 "category": category,
-                "status": result['status'],
-                "records": result.get('extracted_records', 0)
-            }
+                "status": result["status"],
+                "records": result.get("extracted_records", 0),
+            },
         )
 
         return StandardResponse(
-            success=result['status'] == 'processed',
-            message=result['message'],
-            data=result
+            success=result["status"] == "processed",
+            message=result["message"],
+            data=result,
         )
 
     except Exception as e:
         log.error(f"Erro no processamento manual: {e}")
-        audit_service.log_operation("document_processing_error", {"error": str(e)}, level="ERROR")
+        audit_service.log_operation(
+            "document_processing_error", {"error": str(e)}, level="ERROR"
+        )
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -48,23 +50,25 @@ async def process_document(
 async def export_for_powerbi(
     data: Dict[str, Any],
     filename: str = "active_data_powerbi.xlsx",
-    audit_service: AuditService = Depends()
+    audit_service: AuditService = Depends(),
 ):
     """Exporta dados para Power BI"""
 
     try:
         from ...services.powerbi_service import PowerBIService
+
         powerbi_service = PowerBIService()
 
         # Valida estrutura
-        validation = powerbi_service.validate_data_structure(data.get('transactions', []))
-        if not validation['valid']:
+        validation = powerbi_service.validate_data_structure(
+            data.get("transactions", [])
+        )
+        if not validation["valid"]:
             raise ValueError(f"Estrutura inválida: {validation['errors']}")
 
         # Exporta
         export_path = powerbi_service.export_for_powerbi(
-            data['transactions'],
-            filename
+            data["transactions"], filename
         )
 
         # Registra auditoria
@@ -72,18 +76,20 @@ async def export_for_powerbi(
             "powerbi_export",
             {
                 "filename": filename,
-                "records": len(data.get('transactions', [])),
-                "path": str(export_path)
-            }
+                "records": len(data.get("transactions", [])),
+                "path": str(export_path),
+            },
         )
 
         return StandardResponse(
             success=True,
             message=f"Dados exportados para Power BI: {export_path}",
-            data={"export_path": str(export_path)}
+            data={"export_path": str(export_path)},
         )
 
     except Exception as e:
         log.error(f"Erro na exportação Power BI: {e}")
-        audit_service.log_operation("powerbi_export_error", {"error": str(e)}, level="ERROR")
+        audit_service.log_operation(
+            "powerbi_export_error", {"error": str(e)}, level="ERROR"
+        )
         raise HTTPException(status_code=500, detail=str(e))

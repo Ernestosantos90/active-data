@@ -15,7 +15,9 @@ class Scheduler:
         """Adiciona tarefa agendada"""
         job = schedule.every(interval_minutes).minutes.do(func)
         self.jobs.append(job)
-        log.info(f"Tarefa agendada: {func.__name__} a cada {interval_minutes} minutos")
+        log.info(
+            f"Tarefa agendada: {func.__name__} a cada {interval_minutes} minutos"
+        )
 
     def start(self):
         """Inicia o agendador"""

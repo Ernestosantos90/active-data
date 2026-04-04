@@ -45,8 +45,13 @@ class OpenPyXLEngine:
             log.error(f"Erro ao salvar workbook {file_path}: {e}")
             raise
 
-    def add_data_sheet(self, wb: Workbook, sheet_name: str,
-                      data: List[Dict[str, Any]], headers: List[str]) -> None:
+    def add_data_sheet(
+        self,
+        wb: Workbook,
+        sheet_name: str,
+        data: List[Dict[str, Any]],
+        headers: List[str],
+    ) -> None:
         """Adiciona dados a uma aba"""
         if sheet_name not in wb.sheetnames:
             wb.create_sheet(sheet_name)
@@ -57,7 +62,9 @@ class OpenPyXLEngine:
         for col_num, header in enumerate(headers, 1):
             cell = ws.cell(row=1, column=col_num, value=header)
             cell.font = Font(bold=True)
-            cell.fill = PatternFill(start_color="CCCCCC", end_color="CCCCCC", fill_type="solid")
+            cell.fill = PatternFill(
+                start_color="CCCCCC", end_color="CCCCCC", fill_type="solid"
+            )
 
         # Adiciona dados
         for row_num, row_data in enumerate(data, 2):
@@ -67,48 +74,71 @@ class OpenPyXLEngine:
 
                 # Formatação básica
                 if isinstance(value, (int, float)):
-                    cell.alignment = Alignment(horizontal='right')
+                    cell.alignment = Alignment(horizontal="right")
 
         # Ajusta largura das colunas
         for col_num, header in enumerate(headers, 1):
             column_letter = ws.cell(row=1, column=col_num).column_letter
-            ws.column_dimensions[column_letter].width = max(len(header) + 2, 12)
+            ws.column_dimensions[column_letter].width = max(
+                len(header) + 2, 12
+            )
 
-    def update_consolidated_sheet(self, wb: Workbook, transactions: List[Dict[str, Any]]) -> None:
+    def update_consolidated_sheet(
+        self, wb: Workbook, transactions: List[Dict[str, Any]]
+    ) -> None:
         """Atualiza aba de dados consolidados"""
         from ..core.constants import EXCEL_COLUMNS
 
         # Filtra transações ativas
-        active_transactions = [t for t in transactions if t.get('is_active', True)]
+        active_transactions = [
+            t for t in transactions if t.get("is_active", True)
+        ]
 
-        self.add_data_sheet(wb, EXCEL_SHEETS["BASE_CONSOLIDADA"],
-                           active_transactions, EXCEL_COLUMNS)
+        self.add_data_sheet(
+            wb,
+            EXCEL_SHEETS["BASE_CONSOLIDADA"],
+            active_transactions,
+            EXCEL_COLUMNS,
+        )
 
     def add_import_log(self, wb: Workbook, batch_info: Dict[str, Any]) -> None:
         """Adiciona entrada no log de importações"""
-        log_data = [{
-            'batch_id': batch_info['batch_id'],
-            'import_date': batch_info['import_date'],
-            'source_type': batch_info['source_type'],
-            'total_records': batch_info['total_records'],
-            'status': batch_info['status'],
-            'period': batch_info.get('period', '')
-        }]
+        log_data = [
+            {
+                "batch_id": batch_info["batch_id"],
+                "import_date": batch_info["import_date"],
+                "source_type": batch_info["source_type"],
+                "total_records": batch_info["total_records"],
+                "status": batch_info["status"],
+                "period": batch_info.get("period", ""),
+            }
+        ]
 
-        headers = ['batch_id', 'import_date', 'source_type', 'total_records', 'status', 'period']
+        headers = [
+            "batch_id",
+            "import_date",
+            "source_type",
+            "total_records",
+            "status",
+            "period",
+        ]
 
         # Adiciona ao final da aba
         ws = wb[EXCEL_SHEETS["IMPORTACOES_LOG"]]
 
         # Verifica se a aba tem headers
-        has_headers = ws.max_row > 0 and ws.cell(row=1, column=1).value is not None
+        has_headers = (
+            ws.max_row > 0 and ws.cell(row=1, column=1).value is not None
+        )
 
         if not has_headers:
             # Adiciona headers se não existirem
             for col_num, header in enumerate(headers, 1):
                 cell = ws.cell(row=1, column=col_num, value=header)
                 cell.font = Font(bold=True)
-                cell.fill = PatternFill(start_color="CCCCCC", end_color="CCCCCC", fill_type="solid")
+                cell.fill = PatternFill(
+                    start_color="CCCCCC", end_color="CCCCCC", fill_type="solid"
+                )
             start_row = 2
         else:
             start_row = ws.max_row + 1
