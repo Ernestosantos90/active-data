@@ -6,7 +6,7 @@ from ...services.import_service import ImportService
 from ...services.consolidation_service import ConsolidationService
 from ...services.excel_service import ExcelService
 from ...services.audit_service import AuditService
-from ...core.logger import log
+from ...api.routes.auth import get_current_user
 
 router = APIRouter()
 
@@ -20,6 +20,7 @@ async def import_data(
     consolidation_service: ConsolidationService = Depends(),
     excel_service: ExcelService = Depends(),
     audit_service: AuditService = Depends(),
+    current_user: dict = Depends(get_current_user),
 ):
     """Importa dados de arquivo"""
 

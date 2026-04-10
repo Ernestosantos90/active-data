@@ -14,16 +14,18 @@ services:
     restart: unless-stopped
 
   # Serviço opcional para banco de dados
-  # postgres:
-  #   image: postgres:15
-  #   environment:
-  #     POSTGRES_DB: active_data
-  #     POSTGRES_USER: user
-  #     POSTGRES_PASSWORD: password
-  #   volumes:
-  #     - postgres_data:/var/lib/postgresql/data
-  #   ports:
-  #     - "5432:5432"
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: active_data
+      POSTGRES_USER: active_user
+      POSTGRES_PASSWORD: active_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: unless-stopped
 
 volumes:
   postgres_data:

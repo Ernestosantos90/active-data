@@ -2,8 +2,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .core.config import settings
-from .core.logger import log
-from .api.routes import health, import_data, fetch_data, refresh, manual
+# from .core.logger import log  # Temporariamente comentado
+from .api.routes import health, import_data, fetch_data, refresh, manual, test_connections, auth, audit, stats
 from .services.excel_service import ExcelService
 
 # Cria aplicação FastAPI
@@ -24,11 +24,15 @@ app.add_middleware(
 )
 
 # Inclui rotas
+app.include_router(auth.router, prefix="/api/v1/auth", tags=["Authentication"])
+app.include_router(stats.router, prefix="/api/v1", tags=["Statistics"])
+app.include_router(audit.router, prefix="/api/v1", tags=["Audit"])
 app.include_router(health.router, prefix="/api/v1", tags=["Health"])
 app.include_router(import_data.router, prefix="/api/v1", tags=["Import"])
 app.include_router(fetch_data.router, prefix="/api/v1", tags=["Fetch"])
 app.include_router(refresh.router, prefix="/api/v1", tags=["Refresh"])
 app.include_router(manual.router, prefix="/api/v1", tags=["Manual"])
+app.include_router(test_connections.router, prefix="/api/v1", tags=["Test Connections"])
 
 
 # Evento de startup
